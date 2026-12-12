@@ -346,3 +346,35 @@ events. Get the `PanelSystem` instance from the first patched call, or from
   siblings under `CardMovementRoot/CardViewRoot/<card id>`.
 - TMP icons are `light-<name>` / `dark-<name>` sprites: egg, coin, crystal, gold, meat, milk, vp,
   dragon-card, cave-card, any-resource.
+
+## Runtime findings (2026-12-12)
+
+- Arrow keys drive the QA controller's stick axes UIHorizontal (0) / UIVertical (1); the D-pad
+  buttons are game actions in gamepad mode: DPadDown focuses the hand, DPadUp the sanctuary.
+- uGUI navigation wraps inside card rows (setup screen) and never reaches some panels; the mod
+  checks 4 frames after an arrow press and moves to the nearest selectable in the pressed direction
+  inside the same `MonsterCouch.View.UI.Panel`. The effect screen's `MinimizeButton*` hides the
+  whole task window and is skipped.
+- A mouse resting at (0,0) hover-previews the Dragon Guild panel;
+  `RewiredStandaloneInputModule.allowMouseInput = false` while the keyboard is used avoids it.
+- `ItemCount.Type` reads garbage through the interop; `ItemCount.ToString()` ("1x Coin") is reliable.
+- `GameFlowFsm.GameModel` keeps the same object during a game; "Play Again" reloads `Scn_Game`
+  (the welcome popup shows again).
+- A cave's `CaveSpaces` alternate: index 0 is the bonus at the entrance, odd indices are card spaces,
+  even indices the exploration bonuses between them, the last one ends the cave. The bonus icons
+  are on `CaveSpaceView` (matched by `CaveType` and `Index`).
+- The shown cave is `SanctuaryCaveSwitchInput._visibleCaveTracker.Value`
+  (`ValueTracker<CaveType>` from `MonsterCouch.Common.SpanEssentials`).
+- `Ability.Type` (`AbilityType`: WhenPlayed, IfActivated, OncePerRound, EndGame, WhenCovered,
+  WhenCachedOrTucked, WhenThirdCachedOrTucked) is the trigger of a dragon's ability.
+- `PlayerModel.LastTurnActionInfo` (turn number, action, dragon / cave card id, cave) describes the
+  bots' turns. `TurnOwnerID` switches to a bot only after its action is already set.
+- `RoundTrackerModel.Spaces[i]`: `IsScored`, `GetPlayersForPosition(position)`, `GetPlayerCount`,
+  `Scoring` (points per place). `CurrentRoundToDisplay` goes to `RoundsCount + 1` after the game.
+- `NewTurnPopupView` / `NewRoundPopupView` wait for a click (`IsAwaitingDismiss`, `Dismiss()`).
+- The final scoring is `Panels_Canvas/GameScoring_Panel`: `Table_Container/Row_<n>/Cell_<Category>/Value_Text`
+  (DragonGuildBonuses, DragonsOnMat, DragonsAbilities, Eggs, CachedItems, TuckedCards, Objectives,
+  Resources, Coins, Total), rows in seat order; buttons `ViewSanctuary_Button`, `Replay_Button`.
+  The gamepad submit does not reach these buttons, and the selection is cleared there.
+- The pause menu (`PauseMenu_Panel`) opens and closes with UIMenu (F10); Escape (UICancel) does not
+  close it.

@@ -5,24 +5,75 @@ playtest, Steam app 5659990). It is built like [Wingspan Access](https://github.
 a BepInEx 6 plugin that speaks and brailles the game through [Prism](https://github.com/ethindp/prism)
 (NVDA, JAWS, SAPI and others) and adds keys to read and operate the game.
 
-**Status: early development.** The mod switches the game to its gamepad mode and drives it from the
-keyboard, reads the selected element (cards with their texts), the playtest welcome and the tutorial
-lessons. Most of the game board and the decisions are not accessible yet.
+**Status: playable.** A whole game against the bots can be played from the keyboard: setup,
+enticing dragons, excavating, exploring, the dragon guild, passing, the end of each round and the
+final scoring. The mod switches the game to its gamepad mode, drives it from the keyboard and
+speaks what happens: your decisions, the selected card or cave space, what the other players did,
+what you gained or paid, the round objectives and the final scores.
 
 Start the game through Steam; started directly, Wyrmspan does not get past its first screen.
 
-## Keys so far
+## Starting a game
 
-- Arrow keys: move the game's selection (gamepad D-pad).
-- Enter: choose / confirm; it also closes the welcome popup and tutorial lessons.
-- Escape: back (cancel). Backspace: close a window. Space: skip.
-- Tab / Shift+Tab: next / previous tab.
-- W / S: switch the cave. O: overview. E: explore. F10: game menu.
+The playtest starts a game against two bots right away. Enter closes the welcome text. Lay your
+starting egg with Enter. Then choose 4 of the 6 starting cards with Enter (the mod counts
+"Gain: 2/4"); the arrow keys move from the cards to the resource buttons, where Enter takes a
+resource (3 in total, the same one can be taken more than once). Space confirms the setup. After a
+game, "Play Again" is selected on the final scoring screen.
+
+## How a turn works
+
+- At the start of your turn the mod says "Your turn" with your coins, then the choices
+  (entice a dragon, excavate a space, explore a cave, or pass).
+- **Entice a dragon:** H goes to your hand. Pick a dragon with the arrow keys and press Enter. The
+  dragon can only go into the cave that is shown; W and S switch the cave, and the mod says which
+  caves fit the dragon if the shown one does not. After Enter the selection moves to a free space;
+  Enter places the dragon.
+- **Excavate:** in your hand, Tab or the arrow keys reach the cave cards. Enter on a cave card,
+  then Enter on a space that is not excavated yet.
+- **Explore:** show the cave with W or S and press E. The bonuses along the way are asked one by
+  one.
+- Effects ask what to do ("Choose a benefit", "Lay 1 egg", "Cache a resource"). The decision is
+  spoken; choose with the arrow keys and Enter, Space confirms or skips, Z undoes.
+- After your action the mod asks "Ready to end your turn?" with the End Turn button selected.
+- P passes for the round (the game asks again if you still have coins).
+
+## Keys
+
+- Arrow keys: move the selection. Enter: choose, place, confirm.
+- Space: confirm the current decision, or skip it when only Skip is offered.
+- Escape: back; closes the menu. Backspace: close a window.
+- H: your hand. M: your sanctuary. W / S: previous / next cave (the new cave is announced).
+  E: explore the shown cave. O: overview. Tab / Shift+Tab: switch between dragon and cave cards.
+- P: pass for the round. Z: undo.
+- T: round, whose turn, your coins and the current task. R: repeat the current task and the
+  selected element; on the final scoring screen R reads the scores again.
+- F1: help. F10: game menu (Resume, New game, Settings, Quit).
 - Page Up / Page Down: previous / next message, Ctrl for the first / last one.
-- F4 twice: report a problem.
-- F5: check for updates.
+- F4 twice: report a problem. F5: check for updates.
 - F12: write all visible texts to the log (development); Ctrl+F12 writes all game texts of the
   current language to `BepInEx\terms-<language>.txt`.
+
+### Zones
+
+The number keys open read-only views of the game. Left / Right go through the items, Up / Down read
+an item line by line, Home / End jump to the first / last item, Escape returns to the game (Enter,
+Space, Tab and Backspace also leave the zone and go to the game).
+
+1. to 3. Your caves (Crimson Cavern, Golden Grotto, Amethyst Abyss): every space with its dragon,
+   cave card or excavation cost, and the exploration bonuses between them ("Bonus 1", "Bonus 2").
+4. Your hand: dragons with cost, caves and ability, then the cave cards.
+5. Your supply: coins, resources, eggs and cards.
+6. The card display.
+7. The players: coins, points, resources and their dragons.
+8. The round objectives with each player's count and the points per place.
+9. The dragon guild.
+
+## Known limitations
+
+- The minimize button of the effect panel is skipped by the arrow keys; if the panel gets
+  minimized anyway, the mouse is needed to restore it.
+- The playtest only offers games against bots; online play is not tested.
 
 ## Building
 

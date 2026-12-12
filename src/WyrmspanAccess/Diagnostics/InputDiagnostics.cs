@@ -20,6 +20,13 @@ internal static class InputDiagnostics
         if (!_done)
             DumpOnce();
 
+        if (Keys.Pressed(KeyCode.F11) && (UnityEngine.Input.GetKey(KeyCode.LeftControl) || UnityEngine.Input.GetKey(KeyCode.RightControl)))
+        {
+            Input.KeyboardBridge.ArrowsOnDPad = !Input.KeyboardBridge.ArrowsOnDPad;
+            ScreenReader.SayTransient(Input.KeyboardBridge.ArrowsOnDPad ? "Arrows on d-pad" : "Arrows on stick");
+            return;
+        }
+
         if (Keys.Pressed(KeyCode.F11))
         {
             WyrmspanInputManager manager = Manager;

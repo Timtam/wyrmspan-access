@@ -59,6 +59,10 @@ internal static class ModRunner
                 UiReady = true;
                 Plugin.Logger.LogInfo($"[Input] EventSystem module: {EventSystem.current.currentInputModule?.GetIl2CppType().FullName ?? "none"}");
                 ScreenReader.SayTransient(Loc.Get("mod.loaded"));
+                var module = EventSystem.current.currentInputModule?.TryCast<Rewired.Integration.UnityUI.RewiredStandaloneInputModule>();
+                if (module != null)
+                    Plugin.Logger.LogInfo($"[Input] module axes '{module.m_HorizontalAxis}'/'{module.m_VerticalAxis}' submit '{module.m_SubmitButton}' cancel '{module.m_CancelButton}' " +
+                        $"onePerPress {module.moveOneElementPerAxisPress} allPlayers {module.useAllRewiredGamePlayers} players {string.Join(",", module.rewiredPlayerIds ?? new Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppStructArray<int>(0))}");
             }
 
             Updates.UpdateChecker.Tick();
@@ -69,7 +73,17 @@ internal static class ModRunner
             Input.VirtualGamepad.EnsureCreated();
             // Popups handle their keys first and keep them from the gamepad.
             PopupAnnouncer.Tick();
+            Game.Zones.Tick();
+            Game.HotKeys.Tick();
+            Game.ActionKeys.Tick();
+            Game.EndScoring.Tick();
             Input.KeyboardBridge.Tick();
+            Input.SpatialNavigator.Tick();
+            Game.GameWatcher.Tick();
+            Game.SupplyWatcher.Tick();
+            Game.CaveWatcher.Tick();
+            Game.InfoPopups.Tick();
+            DecisionAnnouncer.Tick();
             FocusAnnouncer.Tick();
         }
         catch (Exception e)

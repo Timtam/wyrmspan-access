@@ -14,7 +14,7 @@ param(
     [string]$Output = (Join-Path $PSScriptRoot '..\lib\interop'),
     [string[]]$Assemblies = @(
         'I2loc', 'Il2Cppmscorlib', 'Il2CppSystem.Core', 'Unity.TextMeshPro',
-        'MonsterCouch.Wyrmspan.Game', 'MonsterCouch.Wyrmspan.Model', 'MonsterCouch.Wyrmspan.Shared', 'MonsterCouch.UI', 'MonsterCouch.UI.Tooltips', 'Rewired_Core',
+        'MonsterCouch.Wyrmspan.Game', 'MonsterCouch.Wyrmspan.Model', 'MonsterCouch.Wyrmspan.Shared', 'MonsterCouch.UI', 'MonsterCouch.UI.Tooltips', 'MonsterCouch.Common', 'MonsterCouch.Common.SpanEssentials', 'Rewired_Core', 'Assembly-CSharp',
         'UnityEngine.CoreModule', 'UnityEngine.InputLegacyModule', 'UnityEngine.UI', 'UnityEngine.UIModule'
     )
 )

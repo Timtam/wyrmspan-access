@@ -48,10 +48,45 @@ internal static class UiDump
         }
 
         DumpPanels();
+        DumpGamepadBindings();
+        DumpSelectionTree();
         return count;
     }
 
     /// <summary>Logs every panel of the game's panel system with its state, and the components of popups.</summary>
+    /// <summary>The subtree around the selected object (three levels up), with active flags and image sprites.</summary>
+    public static void DumpSelectionTree()
+    {
+        GameObject selected = UnityEngine.EventSystems.EventSystem.current?.currentSelectedGameObject;
+        if (selected == null)
+            return;
+        Transform root = selected.transform;
+        for (int i = 0; i < 3 && root.parent != null; i++)
+            root = root.parent;
+        DumpTree(root, 0);
+    }
+
+    private static void DumpTree(Transform node, int depth)
+    {
+        if (depth > 8)
+            return;
+        var image = node.GetComponent<UnityEngine.UI.Image>();
+        string sprite = image != null && image.sprite != null ? $" sprite={image.sprite.name}" : string.Empty;
+        var text = node.GetComponent<TMPro.TMP_Text>();
+        string content = text != null ? $" text='{text.text}'" : string.Empty;
+        Plugin.Logger.LogInfo($"[Tree] {new string(' ', depth * 2)}{node.name} active={node.gameObject.activeSelf}{sprite}{content}");
+        for (int i = 0; i < node.childCount; i++)
+            DumpTree(node.GetChild(i), depth + 1);
+    }
+
+    public static void DumpGamepadBindings()
+    {
+        foreach (var binding in UnityEngine.Object.FindObjectsOfType<MonsterCouch.Wyrmspan.Shared.ButtonGamepadBinding>())
+            Plugin.Logger.LogInfo($"[Dump] binding {binding._actionName} -> {UI.UiText.PathOf(binding.gameObject)} interactable={(binding._button != null && binding._button.interactable)}");
+        foreach (var binding in UnityEngine.Object.FindObjectsOfType<MonsterCouch.Wyrmspan.Game.HidePanelGamepadBinding>())
+            Plugin.Logger.LogInfo($"[Dump] hide-binding {binding._actionName} -> {UI.UiText.PathOf(binding.gameObject)}");
+    }
+
     public static void DumpPanels()
     {
         foreach (MonsterCouch.View.UI.Panel panel in Object.FindObjectsOfType<MonsterCouch.View.UI.Panel>())

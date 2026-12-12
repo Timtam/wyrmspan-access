@@ -11,6 +11,7 @@ namespace WyrmspanAccess.UI;
 internal static class UiText
 {
     private static readonly Regex SpriteTag = new(@"<sprite[^>]*?name=""?([^"">\s]+)""?[^>]*>", RegexOptions.IgnoreCase);
+    private static readonly Regex SpriteRun = new(@"(?:<sprite[^>]*>\s*){2,}", RegexOptions.IgnoreCase);
     private static readonly Regex InlineTag = new(@"</?(?:b|i|u|s|color|size|font|mark|alpha|cspace|mspace|voffset|sup|sub|link|nobr|noparse|style|lowercase|uppercase|smallcaps|material)(?:=[^>]*)?>", RegexOptions.IgnoreCase);
     private static readonly Regex AnyTag = new(@"<[^>]+>");
     private static readonly Regex Whitespace = new(@"\s+");
@@ -25,11 +26,48 @@ internal static class UiText
         if (string.IsNullOrEmpty(text))
             return string.Empty;
         text = text.Replace("\u200B", string.Empty);
+        // Repeated icons are counted: "coin coin" becomes "2 coin".
+        text = SpriteRun.Replace(text, CountSprites);
         text = SpriteTag.Replace(text, match => $" {SpriteName(match.Groups[1].Value)} ");
         text = InlineTag.Replace(text, string.Empty);
         text = AnyTag.Replace(text, " ");
         text = Whitespace.Replace(text, " ").Trim();
         return SpaceBeforePunctuation.Replace(text, "$1");
+    }
+
+    private static string CountSprites(Match run)
+    {
+        var names = new List<string>();
+        var raw = new List<string>();
+        foreach (Match sprite in SpriteTag.Matches(run.Value))
+        {
+            names.Add(SpriteName(sprite.Groups[1].Value));
+            raw.Add(sprite.Groups[1].Value);
+        }
+        if (names.Count == 0)
+            return run.Value;
+
+        var parts = new List<string>();
+        int i = 0;
+        while (i < names.Count)
+        {
+            int j = i;
+            while (j < names.Count && names[j] == names[i])
+                j++;
+            parts.Add(j - i > 1 ? $"{j - i} {SpriteName(raw[i], j - i)}" : names[i]);
+            i = j;
+        }
+
+        return $" {string.Join(", ", parts)} ";
+    }
+
+    /// <summary>The icon's name for a count, using the plural "sprite.&lt;name&gt;.many" when there is one.</summary>
+    public static string SpriteName(string sprite, int count)
+    {
+        string name = sprite.StartsWith("light-") ? sprite.Substring(6) : sprite.StartsWith("dark-") ? sprite.Substring(5) : sprite;
+        if (count != 1 && Loc.Has($"sprite.{name}.many"))
+            return Loc.Get($"sprite.{name}.many");
+        return SpriteName(sprite);
     }
 
     public static string SpriteName(string sprite)
@@ -92,17 +130,94 @@ internal static class UiText
     public static string Describe(GameObject target)
     {
         var parts = new List<string>();
-        List<string> texts = CollectTexts(target);
+        List<string> ownTexts = CollectTexts(target);
+        List<string> texts = new List<string>(ownTexts);
+        texts.AddRange(CollectIcons(target));
         // Card slots and board spaces select an invisible hit box; the texts are beside it.
         Transform parent = target.transform.parent;
         for (int depth = 0; texts.Count == 0 && parent != null && depth < 3; depth++, parent = parent.parent)
             texts = CollectTexts(parent.gameObject);
-        parts.Add(texts.Count > 0 ? string.Join(", ", texts) : HumanizeName(target.name));
+        string label = texts.Count > 0 ? JoinTexts(texts) : HumanizeName(target.name);
+        // Controls whose text alone says little get a name from the language file ("Deck, 83 cards").
+        string control = ControlKey(target.transform);
+        if (control != null)
+            label = Loc.Get(control, label);
+        // Choice buttons named after what they give ("ChooseBenefit_Button_DragonCard").
+        else if (texts.Count == 0 || IsOnlyParentText(target, texts))
+            label = NameSuffix(target.name) ?? label;
+        parts.Add(label);
 
         string role = RoleOf(target);
         if (role != null)
             parts.Add(role);
         return string.Join(", ", parts);
+    }
+
+    /// <summary>A language key "control.&lt;name&gt;" for the target or one of its three parents.</summary>
+    private static string ControlKey(Transform target)
+    {
+        Transform current = target;
+        for (int i = 0; i < 4 && current != null; i++, current = current.parent)
+        {
+            string key = "control." + current.name.Replace("(Clone)", string.Empty);
+            if (Loc.Has(key))
+                return key;
+        }
+
+        return null;
+    }
+
+    private static bool IsOnlyParentText(GameObject target, List<string> texts) => CollectTexts(target).Count == 0 && CollectIcons(target).Count == 0;
+
+    /// <summary>"ChooseBenefit_Button_DragonCard" -> "dragon card" when the last part is a known icon.</summary>
+    private static string NameSuffix(string name)
+    {
+        int index = name.LastIndexOf('_');
+        if (index < 0 || index == name.Length - 1)
+            return null;
+        string key = IconWord.Replace(name.Substring(index + 1), "-").ToLowerInvariant();
+        return Loc.Has("sprite." + key) ? Loc.Get("sprite." + key) : null;
+    }
+
+    private static readonly Regex IconWord = new("(?<=[a-z])(?=[A-Z])");
+
+    /// <summary>Names of the icons on a control ("Icon_Meat" -> "meat"), for buttons that show only an icon.</summary>
+    public static List<string> CollectIcons(GameObject root)
+    {
+        var result = new List<string>();
+        var visibility = new Visibility(root.transform);
+        foreach (UnityEngine.UI.Image image in root.GetComponentsInChildren<UnityEngine.UI.Image>(false))
+        {
+            if (image == null || !image.enabled || image.sprite == null || !visibility.IsVisible(image.transform))
+                continue;
+            string sprite = image.sprite.name;
+            if (!sprite.StartsWith("Icon_") || sprite == "Icon_Check")
+                continue;
+            string key = IconWord.Replace(sprite.Substring(5), "-").ToLowerInvariant();
+            string name = Loc.Has("sprite." + key) ? Loc.Get("sprite." + key) : HumanizeName(sprite.Substring(5)).ToLowerInvariant();
+            if (!result.Contains(name))
+                result.Add(name);
+        }
+
+        return result;
+    }
+
+    /// <summary>Joins texts with commas; "0" and "/2" become "0/2", and a word repeated after its icon is dropped.</summary>
+    public static string JoinTexts(List<string> texts)
+    {
+        var builder = new StringBuilder();
+        string previous = null;
+        foreach (string text in texts)
+        {
+            if (previous != null && string.Equals(previous, text, StringComparison.OrdinalIgnoreCase))
+                continue;
+            if (builder.Length > 0)
+                builder.Append(text.StartsWith("/") ? string.Empty : ", ");
+            builder.Append(text);
+            previous = text;
+        }
+
+        return builder.ToString();
     }
 
     private static string RoleOf(GameObject target)
@@ -168,6 +283,10 @@ internal sealed class Visibility
     private readonly Dictionary<int, bool> _cache = new();
 
     public Visibility(Transform root) => _root = root;
+
+    /// <summary>One-off check whether <paramref name="target"/> is active and not hidden by a canvas or a faded group.</summary>
+    public static bool IsShown(GameObject target) =>
+        target != null && target.activeInHierarchy && new Visibility(null).IsVisible(target.transform);
 
     public bool IsVisible(Transform transform)
     {
