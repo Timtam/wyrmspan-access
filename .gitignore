@@ -1,0 +1,6 @@
+bin/
+obj/
+.vs/
+*.user
+third_party/
+dist/
