@@ -69,14 +69,18 @@ The number keys open read-only views of the game. Left / Right go through the it
 an item line by line, Home / End jump to the first / last item, Escape returns to the game (Enter,
 Space, Tab and Backspace also leave the zone and go to the game).
 
-1. to 3. Your caves (Crimson Cavern, Golden Grotto, Amethyst Abyss): every space with its dragon,
-   cave card or excavation cost, and the exploration bonuses between them ("Bonus 1", "Bonus 2").
-4. Your hand: dragons with cost, caves and ability, then the cave cards.
-5. Your supply: coins, resources, eggs and cards.
-6. The card display.
-7. The players: coins, points, resources and their dragons.
-8. The round objectives with each player's count and the points per place.
-9. The dragon guild.
+The numbers match Wingspan Access: the board areas on 1 to 3, the shared cards on 5, your supply on
+6, your hand on 7, the status on 8, the players on 9 and the goals on 0.
+
+- 1 to 3: your caves (Crimson Cavern, Golden Grotto, Amethyst Abyss): every space with its dragon,
+  cave card or excavation cost, and the exploration bonuses between them ("Bonus 1", "Bonus 2").
+- 4: the dragon guild.
+- 5: the card display.
+- 6: your supply: coins, then each resource on its own (meat, gold, crystal, milk), eggs and cards.
+- 7: your hand: dragons with cost, caves and ability, then the cave cards.
+- 8: status: round, whose turn it is, your coins, who has passed and the current decision.
+- 9: the players: coins, points, resources and their dragons.
+- 0: the round objectives with each player's count and the points per place.
 
 ## Known limitations
 

@@ -31,7 +31,7 @@ internal static class Zones
     private static readonly KeyCode[] NumberKeys =
     {
         KeyCode.Alpha1, KeyCode.Alpha2, KeyCode.Alpha3, KeyCode.Alpha4, KeyCode.Alpha5,
-        KeyCode.Alpha6, KeyCode.Alpha7, KeyCode.Alpha8, KeyCode.Alpha9,
+        KeyCode.Alpha6, KeyCode.Alpha7, KeyCode.Alpha8, KeyCode.Alpha9, KeyCode.Alpha0,
     };
 
     private static readonly KeyCode[] ZoneKeys =
@@ -176,22 +176,24 @@ internal static class Zones
                     Items = () => CaveItems(me, cave),
                 };
             case 4:
+                return new Zone { Name = Loc.Get("zone.guild"), Items = GuildItems };
+            case 5:
+                return new Zone { Name = Loc.Get("zone.display"), Items = DisplayItems };
+            case 6:
+                return new Zone { Name = Loc.Get("zone.supply"), Summary = () => ResourceTotal(me), Items = () => SupplyItems(me) };
+            case 7:
                 return new Zone
                 {
                     Name = Loc.Get("zone.hand"),
                     Summary = () => Loc.Get("zone.hand.summary", GameReader.DragonsInHand(me).Count, GameReader.CavesInHand(me).Count),
                     Items = () => HandItems(me),
                 };
-            case 5:
-                return new Zone { Name = Loc.Get("zone.supply"), Items = () => SupplyItems(me) };
-            case 6:
-                return new Zone { Name = Loc.Get("zone.display"), Items = DisplayItems };
-            case 7:
-                return new Zone { Name = Loc.Get("zone.players"), Items = PlayerItems };
             case 8:
-                return new Zone { Name = Loc.Get("zone.objectives"), Summary = RoundSummary, Items = ObjectiveItems };
+                return new Zone { Name = Loc.Get("zone.status"), Items = StatusItems };
             case 9:
-                return new Zone { Name = Loc.Get("zone.guild"), Items = GuildItems };
+                return new Zone { Name = Loc.Get("zone.players"), Items = PlayerItems };
+            case 10:
+                return new Zone { Name = Loc.Get("zone.objectives"), Summary = RoundSummary, Items = ObjectiveItems };
         }
 
         return null;
@@ -343,16 +345,9 @@ internal static class Zones
         void Add(string text) => items.Add(new Item { Lines = { text } });
 
         Add(Loc.Get("supply.coins", GameReader.Count(player, ItemType.Coin)));
-        var resources = new List<string>();
-        int total = 0;
+        // One entry per resource, like the food in Wingspan Access.
         foreach (ItemType type in Resources)
-        {
-            int count = GameReader.Count(player, type);
-            total += count;
-            resources.Add(GameText.Count(count, type));
-        }
-
-        Add(Loc.Get("supply.resources", total, string.Join(", ", resources)));
+            Add(GameText.Count(GameReader.Count(player, type), type));
         MatModel mat = player.Mat;
         if (mat != null)
         {
@@ -366,6 +361,14 @@ internal static class Zones
             Add(Loc.Get("supply.markers", model.DragonGuild.GetRemainingMarkersCount(player.PlayerID)));
         Add(Loc.Get("supply.score", Score(player)));
         return items;
+    }
+
+    private static string ResourceTotal(PlayerModel player)
+    {
+        int total = 0;
+        foreach (ItemType type in Resources)
+            total += GameReader.Count(player, type);
+        return Loc.Get("supply.resources.total", total);
     }
 
     internal static int Score(PlayerModel player)
@@ -411,6 +414,38 @@ internal static class Zones
             }
         }
 
+        return items;
+    }
+
+    // ---- status ----
+
+    private static List<Item> StatusItems()
+    {
+        var items = new List<Item>();
+        void Add(string text) => items.Add(new Item { Lines = { text } });
+
+        GameModel model = GameReader.Model;
+        string round = RoundSummary();
+        if (round.Length > 0)
+            Add(round);
+        PlayerModel owner = model == null ? null : GameReader.ById(model.TurnOwnerID);
+        if (owner != null)
+            Add(GameReader.IsHuman(owner) ? Loc.Get("status.your-turn") : Loc.Get("turn.other", GameReader.Name(owner)));
+        PlayerModel me = GameReader.Me;
+        if (me != null)
+            Add(Loc.Get("supply.coins", GameReader.Count(me, ItemType.Coin)));
+        var passed = new List<string>();
+        foreach (PlayerModel player in GameReader.Players)
+        {
+            if (model?.PassedPlayers != null && model.PassedPlayers.Contains(player.PlayerID))
+                passed.Add(GameReader.Name(player));
+        }
+
+        if (passed.Count > 0)
+            Add(Loc.Get("status.passed", string.Join(", ", passed)));
+        string decision = UI.DecisionAnnouncer.CurrentHeader;
+        if (decision.Length > 0)
+            Add(decision);
         return items;
     }
 

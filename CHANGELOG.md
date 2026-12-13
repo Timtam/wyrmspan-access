@@ -5,6 +5,14 @@ release workflow turns that section into the next version and uses it as the rel
 
 ## [Unreleased]
 
+### Changed
+
+- The number keys now open the same kind of zone as in Wingspan Access: 4 the dragon guild, 5 the
+  card display, 6 your supply, 7 your hand, 8 the new status zone (round, whose turn, coins, who
+  has passed, current decision), 9 the players and 0 the round objectives. 1 to 3 stay your caves.
+- The supply zone (6) lists every resource as its own entry, like the food in Wingspan Access; the
+  zone's name says how many resources you have in total.
+
 ## [0.1.0] - 2026-12-13
 
 ### Added
