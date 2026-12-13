@@ -130,13 +130,24 @@ internal static class UiText
     public static string Describe(GameObject target)
     {
         var parts = new List<string>();
+        // The cave switchers of the HUD have only an icon.
+        if (target.name.StartsWith("ViewSwitcher_") && System.Enum.TryParse(target.name.Substring(13), out MonsterCouch.Wyrmspan.Model.CaveType cave))
+            return $"{Loc.Get("control.view-switcher", Game.GameText.CaveName(cave))}, {RoleOf(target) ?? Loc.Get("role.button")}";
         List<string> ownTexts = CollectTexts(target);
         List<string> texts = new List<string>(ownTexts);
         texts.AddRange(CollectIcons(target));
-        // Card slots and board spaces select an invisible hit box; the texts are beside it.
+        // Card slots and board spaces select an invisible hit box; the texts are beside it. A parent
+        // with many texts is a whole panel (the HUD), not the label of this control.
         Transform parent = target.transform.parent;
         for (int depth = 0; texts.Count == 0 && parent != null && depth < 3; depth++, parent = parent.parent)
+        {
             texts = CollectTexts(parent.gameObject);
+            if (texts.Count > 4)
+            {
+                texts = new List<string>();
+                break;
+            }
+        }
         string label = texts.Count > 0 ? JoinTexts(texts) : HumanizeName(target.name);
         // Controls whose text alone says little get a name from the language file ("Deck, 83 cards").
         string control = ControlKey(target.transform);

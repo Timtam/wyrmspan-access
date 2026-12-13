@@ -7,6 +7,20 @@ release workflow turns that section into the next version and uses it as the rel
 
 ### Added
 
+- The starting choice is one row as in Wingspan Access: Left and Right go through the dragon
+  cards, the cave cards and the resources with their place in the row, Home and End jump, Up and
+  Down read the selected card line by line, and Enter on a card says whether it is now selected.
+  The resource buttons say which resource they give.
+- The arrow keys stay in fixed areas as in Wingspan Access (hand, shown cave, card display,
+  decision window, turn prompt, supply, guild, popups, menu) and never wander over the whole
+  screen. In the hand, a cave and the card display, Left and Right go through the row with the
+  place in it, Home and End jump, and Up and Down read the card or space line by line. An arrow
+  pressed on a control outside every area returns to the decision or the sanctuary.
+- Cave cards are read by their ability only, without "Cave card 34" in front.
+- Space on an incomplete starting choice says what is missing ("cards 4/4, resources 0/3").
+- The help, pause and cave switcher buttons of the HUD have names instead of reading every text
+  of the screen.
+- The starting egg: an arrow key selects the egg panel when the game has not selected it.
 - First build: BepInEx 6 (IL2CPP, x64) plugin with Prism speech and braille output, the mod's
   strings in the game's language (English and German), the selected control of the game's UI is
   spoken, message history (Page Up/Down), update check (F5), problem reports (F4 twice) and the

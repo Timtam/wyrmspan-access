@@ -77,6 +77,8 @@ internal static class ModRunner
             Game.HotKeys.Tick();
             Game.ActionKeys.Tick();
             Game.EndScoring.Tick();
+            Game.SetupKeys.Tick();
+            Input.AreaNavigator.Tick();
             Input.KeyboardBridge.Tick();
             Input.SpatialNavigator.Tick();
             Game.GameWatcher.Tick();

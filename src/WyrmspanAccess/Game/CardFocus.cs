@@ -82,7 +82,7 @@ internal static class CardFocus
     }
 
     /// <summary>"selected" or "unavailable" from the highlight objects of a card slot.</summary>
-    private static string CardState(Transform selected)
+    internal static string CardState(Transform selected)
     {
         Transform current = selected;
         for (int depth = 0; depth < 4 && current != null; depth++, current = current.parent)
@@ -123,6 +123,55 @@ internal static class CardFocus
         }
 
         return null;
+    }
+
+    /// <summary>
+    /// The selected card or cave space line by line (Up and Down in a row of cards), or null: a
+    /// card's state ("selected") comes first, a space starts with its label ("Space 2: ...").
+    /// </summary>
+    public static List<string> Lines(GameObject selected)
+    {
+        if (selected == null || GameReader.Model == null)
+            return null;
+        try
+        {
+            CardSpaceView view = selected.GetComponentInParent<CardSpaceView>();
+            CaveSpaceModel space = view == null ? null : view._boundModel;
+            if (space != null)
+            {
+                foreach (PlayerModel player in GameReader.Players)
+                {
+                    foreach (CaveType cave in GameReader.CaveOrder(player))
+                    {
+                        CaveModel caveModel = player.Mat?.Sanctuary?.GetCave(cave);
+                        if (caveModel?.CaveSpaces == null)
+                            continue;
+                        for (int i = 0; i < caveModel.CaveSpaces.Count; i++)
+                        {
+                            if (caveModel.CaveSpaces[i] != null && caveModel.CaveSpaces[i].Pointer == space.Pointer)
+                                return Zones.SpaceLines(space, i, caveModel, player == GameReader.Me ? cave : CaveType.None);
+                        }
+                    }
+                }
+
+                return Zones.SpaceLines(space, 0, null);
+            }
+
+            string id = FindCardId(selected.transform);
+            List<string> lines = id == null ? null : LinesForCard(id);
+            if (lines == null)
+                return null;
+            lines = new List<string>(lines);
+            string state = CardState(selected.transform);
+            if (state.Length > 0)
+                lines.Insert(0, state);
+            return lines;
+        }
+        catch (System.Exception e)
+        {
+            Plugin.Logger.LogWarning($"CardFocus lines failed: {e.Message}");
+            return null;
+        }
     }
 
     private static string DescribeSpace(GameObject selected)

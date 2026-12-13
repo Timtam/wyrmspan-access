@@ -55,6 +55,16 @@ internal static class KeyboardBridge
     /// <summary>Keeps a key the mod handled from reaching the game until it is released.</summary>
     public static void Swallow(KeyCode key) => Swallowed.Add(key);
 
+    /// <summary>Presses the game's "go to the sanctuary" button (as M does).</summary>
+    public static void PressSanctuary()
+    {
+        foreach (Binding binding in ButtonBindings)
+        {
+            if (binding.Button == VirtualGamepad.Buttons.DPadUp)
+                binding.FramesLeft = MinimumHoldFrames;
+        }
+    }
+
     private static bool KeyDown(KeyCode key) => !Swallowed.Contains(key) && UnityEngine.Input.GetKeyDown(key);
 
     private static bool KeyHeld(KeyCode key) => !Swallowed.Contains(key) && UnityEngine.Input.GetKey(key);

@@ -37,6 +37,12 @@ internal static class ActionKeys
                 KeyboardBridge.Swallow(KeyCode.Space);
                 Press(button);
             }
+            else if (SetupKeys.Progress() is string progress)
+            {
+                // The starting choice is confirmed only when all cards and resources are chosen.
+                KeyboardBridge.Swallow(KeyCode.Space);
+                ScreenReader.Say(Loc.Get("setup.incomplete", progress));
+            }
         }
         else if (UnityEngine.Input.GetKeyDown(KeyCode.Return) || UnityEngine.Input.GetKeyDown(KeyCode.KeypadEnter))
         {

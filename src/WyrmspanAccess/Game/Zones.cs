@@ -277,9 +277,8 @@ internal static class Zones
         if (space.HasCaveCard)
         {
             List<string> caveCard = GameText.CaveLines(space.CaveCard);
-            lines.Add($"{where}: {Loc.Get("zone.cave.excavated")}, {(caveCard.Count > 0 ? caveCard[0] : string.Empty)}");
-            if (caveCard.Count > 1)
-                lines.Add(caveCard[1]);
+            lines.Add($"{where}: {Loc.Get("zone.cave.excavated")}");
+            lines.AddRange(caveCard);
             return lines;
         }
 

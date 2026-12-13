@@ -202,10 +202,9 @@ internal static class GameText
         var lines = new List<string>();
         if (model?.Data == null)
             return lines;
-        lines.Add(Loc.Get("card.cave.name", model.Data.Number));
+        // The card's number says nothing at the table; the ability is the card.
         string ability = CaveAbility(model.Data.ID);
-        if (ability.Length > 0)
-            lines.Add(ability);
+        lines.Add(ability.Length > 0 ? ability : Loc.Get("card.cave.name", model.Data.Number));
         return lines;
     }
 

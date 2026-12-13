@@ -18,10 +18,12 @@ Start the game through Steam; started directly, Wyrmspan does not get past its f
 
 ## Starting a game
 
-The playtest starts a game against two bots right away. Enter closes the welcome text. Lay your
-starting egg with Enter. Then choose 4 of the 6 starting cards with Enter (the mod counts
-"Gain: 2/4"); the arrow keys move from the cards to the resource buttons, where Enter takes a
-resource (3 in total, the same one can be taken more than once). Space confirms the setup. After a
+The playtest starts a game against two bots right away. Enter closes the welcome text. For your
+starting egg, press an arrow key (the egg panel is selected) and Enter. The starting choice is one
+row: Left and Right go through the 3 dragon cards, the 3 cave cards, the resources and the
+resources you chose ("3 of 10"), Home and End jump, and Up and Down read the selected card line by
+line. Enter takes a card or puts it back (choose 4 of the 6; the mod counts "Gain: 2/4") and takes
+a resource (3 in total, the same one can be taken more than once). Space confirms the setup. After a
 game, "Play Again" is selected on the final scoring screen.
 
 ## How a turn works
@@ -43,7 +45,11 @@ game, "Play Again" is selected on the final scoring screen.
 
 ## Keys
 
-- Arrow keys: move the selection. Enter: choose, place, confirm.
+- Arrow keys: move inside the current area: your hand, the shown cave, the card display (O), the
+  decision window, the turn prompt, the supply, the guild, a popup or the menu. They never jump to
+  another area; H, M, W / S and O change it. In the hand, a cave and the card display, Left and
+  Right go through the cards or spaces ("3 of 7"), Home and End jump, and Up and Down read the
+  selected card or space line by line. Enter: choose, place, confirm.
 - Space: confirm the current decision, or skip it when only Skip is offered.
 - Escape: back; closes the menu. Backspace: close a window.
 - H: your hand. M: your sanctuary. W / S: previous / next cave (the new cave is announced).

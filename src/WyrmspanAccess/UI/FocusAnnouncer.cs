@@ -36,7 +36,8 @@ internal static class FocusAnnouncer
     }
 
     /// <summary>Game cards and cave spaces are described from the model, everything else from its texts.</summary>
-    private static string Text(GameObject selected) => Game.CardFocus.Describe(selected) ?? UiText.Describe(selected);
+    private static string Text(GameObject selected) =>
+        Game.SetupKeys.Describe(selected) ?? (Game.CardFocus.Describe(selected) ?? UiText.Describe(selected)) + Input.AreaNavigator.Position(selected);
 
     /// <summary>Speaks the current selection again.</summary>
     public static void Repeat(bool queued = false)
