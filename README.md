@@ -11,6 +11,9 @@ final scoring. The mod switches the game to its gamepad mode, drives it from the
 speaks what happens: your decisions, the selected card or cave space, what the other players did,
 what you gained or paid, the round objectives and the final scores.
 
+**Note: the mod currently works only with the Wyrmspan Playtest demo** (Steam app 5659990). It does
+not support the full release of Wyrmspan yet.
+
 Start the game through Steam; started directly, Wyrmspan does not get past its first screen.
 
 ## Starting a game
