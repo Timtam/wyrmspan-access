@@ -5,6 +5,8 @@ release workflow turns that section into the next version and uses it as the rel
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-13
+
 ### Changed
 
 - The number keys now open the same kind of zone as in Wingspan Access: 4 the dragon guild, 5 the
